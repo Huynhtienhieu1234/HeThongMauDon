@@ -385,16 +385,52 @@ function renderStep2() {
               if (f.type === 'table') {
                 const tbody = container.querySelector(`tbody[data-table-var="${f.varName}"]`);
                 const rows = [];
+                const exclusiveGroups = Array.from(
+                  new Set((f.columns || []).filter((c) => c.type === 'checkbox' && c.exclusiveGroup).map((c) => c.exclusiveGroup))
+                );
+                let tableValidationErr = null;
+
                 tbody?.querySelectorAll('tr').forEach((tr) => {
+                  if (tableValidationErr) return;
                   const rowObj = {};
+                  let hasText = false;
                   let hasAny = false;
                   (f.columns || []).forEach((col) => {
-                    const val = tr.querySelector(`[data-col="${col.key}"]`)?.value.trim() || '';
-                    if (val) hasAny = true;
-                    rowObj[col.key] = val;
+                    const inputEl = tr.querySelector(`[data-col="${col.key}"]`);
+                    if (col.type === 'checkbox') {
+                      const checked = Boolean(inputEl?.checked);
+                      const val = checked ? (col.checkedValue || 'X') : '';
+                      if (val) hasAny = true;
+                      rowObj[col.key] = val;
+                    } else {
+                      const val = inputEl?.value.trim() || '';
+                      if (val) {
+                        hasText = true;
+                        hasAny = true;
+                      }
+                      rowObj[col.key] = val;
+                    }
                   });
-                  if (hasAny) rows.push({ stt: rows.length + 1, ...rowObj });
+                  if (hasAny) {
+                    const rowNum = rows.length + 1;
+                    if (hasText && exclusiveGroups.length) {
+                      for (const grp of exclusiveGroups) {
+                        const grpCols = (f.columns || []).filter((c) => c.exclusiveGroup === grp);
+                        const tickedCount = grpCols.filter((c) => Boolean(rowObj[c.key])).length;
+                        if (tickedCount !== 1) {
+                          const names = grpCols.map((c) => c.label).join(' hoặc ');
+                          tableValidationErr = `Dòng ${rowNum}: vui lòng tích chọn đúng 1 mục (${names}).`;
+                          return;
+                        }
+                      }
+                    }
+                    rows.push({ stt: rowNum, ...rowObj });
+                  }
                 });
+                if (tableValidationErr) {
+                  showToast(tableValidationErr, 'error', 4000);
+                  return;
+                }
                 if (f.required && rows.length === 0) {
                   showToast(`Vui lòng nhập ít nhất 1 dòng cho "${f.label}".`, 'error');
                   return;
@@ -533,7 +569,9 @@ function renderFieldInput(f, prefill, settings) {
                     : f.defaultValue || '';
 
             const reqMark = f.required ? '<span class="required-mark">*</span>' : '';
-            const hintHtml = f.hint ? `<span class="form-hint">${escapeHtml(f.hint)}</span>` : '';
+            const hintHtml = f.hint
+              ? `<span class="form-hint" style="white-space:pre-line;line-height:1.6;">${escapeHtml(f.hint)}</span>`
+              : '';
 
             if (f.type === 'table') {
               const rows = Array.isArray(val) && val.length ? val : [{}];
@@ -617,12 +655,21 @@ function renderTableRowHtml(field, rowData) {
     <tr>
       <td class="js-stt" style="text-align:center;font-weight:700;">1</td>
       ${(field.columns || [])
-                .map(
-                  (c) => `
+                .map((c) => {
+                  if (c.type === 'checkbox') {
+                    const isChecked = Boolean(rowData[c.key]);
+                    return `
+        <td style="text-align:center;">
+          <input type="checkbox" data-col="${escapeHtml(c.key)}" ${
+            c.exclusiveGroup ? `data-exclusive-group="${escapeHtml(c.exclusiveGroup)}"` : ''
+          } ${isChecked ? 'checked' : ''} style="width:18px;height:18px;cursor:pointer;" title="${escapeHtml(c.label)}" />
+        </td>`;
+                  }
+                  return `
         <td>
           <input type="text" data-col="${escapeHtml(c.key)}" value="${escapeHtml(rowData[c.key] || '')}" placeholder="${escapeHtml(c.placeholder || '')}" />
-        </td>`
-                )
+        </td>`;
+                })
                 .join('')}
       <td>
         <button type="button" class="btn btn-sm btn-danger js-del-row" title="Xóa dòng">✕</button>
@@ -632,10 +679,25 @@ function renderTableRowHtml(field, rowData) {
           }
 
 function bindRowRemoveButtons(tbody) {
+            // Đảm bảo các checkbox cùng nhóm exclusive chỉ được tích chọn duy nhất 1 ô trên mỗi dòng
+            tbody.querySelectorAll('input[type="checkbox"][data-exclusive-group]').forEach((cb) => {
+              cb.onchange = () => {
+                if (!cb.checked) return;
+                const grp = cb.dataset.exclusiveGroup;
+                const tr = cb.closest('tr');
+                tr?.querySelectorAll(`input[type="checkbox"][data-exclusive-group="${grp}"]`).forEach((other) => {
+                  if (other !== cb) other.checked = false;
+                });
+              };
+            });
+
             tbody.querySelectorAll('.js-del-row').forEach((btn) => {
               btn.onclick = () => {
                 if (tbody.querySelectorAll('tr').length <= 1) {
-                  tbody.querySelectorAll('input').forEach((i) => (i.value = ''));
+                  tbody.querySelectorAll('input').forEach((i) => {
+                    if (i.type === 'checkbox') i.checked = false;
+                    else i.value = '';
+                  });
                   return;
                 }
                 btn.closest('tr').remove();

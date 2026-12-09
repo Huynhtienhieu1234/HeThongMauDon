@@ -3,7 +3,7 @@ import { todayISO } from '../utils/helpers.js';
 
 export const BM11_TEMPLATE_ID = 'tpl_bm11_diem_i';
 export const DEFAULT_FOLDER_ID = 'fld_dttx_2026';
-const BUILTIN_TEMPLATE_VERSION = 6; // v6: Bổ sung đường dẫn tải mẫu trống (blankFile) cho cả 8 mẫu
+const BUILTIN_TEMPLATE_VERSION = 8; // v8: Học kỳ chọn từ 1 đến 9, Năm học để trống cho SV tự nhập
 
 export const BM11_FIELDS = [
   { id: 'f_ho_ten', label: 'Họ và tên sinh viên', varName: 'ho_ten', type: 'text', required: true, defaultValue: '', hint: 'Nhập đầy đủ họ tên có dấu (VD: Nguyễn Văn An)' },
@@ -13,8 +13,8 @@ export const BM11_FIELDS = [
   { id: 'f_lop', label: 'Lớp', varName: 'lop', type: 'text', required: true, defaultValue: '', hint: 'VD: ĐHGDTH23A - TX' },
   { id: 'f_khoa', label: 'Khoa', varName: 'khoa', type: 'text', required: true, defaultValue: '', hint: 'VD: Khoa Giáo dục Tiểu học - Mầm non' },
   { id: 'f_dia_diem_hoc', label: 'Địa điểm học / Cơ sở liên kết', varName: 'dia_diem_hoc', type: 'text', required: true, defaultValue: 'Trường Đại học Đồng Tháp', hint: 'Tên trạm/cơ sở liên kết đào tạo hoặc Trường ĐH Đồng Tháp' },
-  { id: 'f_hoc_ky', label: 'Học kỳ', varName: 'hoc_ky', type: 'select', options: ['1', '2', 'Hè'], required: true, defaultValue: '1', hint: 'Chọn học kỳ xin nhận điểm I' },
-  { id: 'f_nam_hoc', label: 'Năm học', varName: 'nam_hoc', type: 'text', required: true, defaultValue: '2025 - 2026', hint: 'VD: 2025 - 2026' },
+  { id: 'f_hoc_ky', label: 'Học kỳ', varName: 'hoc_ky', type: 'select', options: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], required: true, defaultValue: '1', hint: 'Chọn học kỳ xin nhận điểm I' },
+  { id: 'f_nam_hoc', label: 'Năm học', varName: 'nam_hoc', type: 'text', required: true, defaultValue: '', hint: 'VD: 2025 - 2026' },
   {
     id: 'f_ds_hoc_phan',
     label: 'Danh sách học phần xin nhận điểm I',
@@ -55,21 +55,21 @@ export const BUILTIN_TEMPLATES = [
       { id: 'hl_nganh', label: 'Ngành đào tạo', varName: 'nganh', type: 'text', required: true, defaultValue: '', hint: '' },
       { id: 'hl_dt', label: 'Điện thoại', varName: 'dien_thoai', type: 'text', required: true, defaultValue: '', hint: '' },
       { id: 'hl_email', label: 'Email', varName: 'email', type: 'text', required: true, defaultValue: '', hint: 'VD: ten@student.dthu.edu.vn' },
-      { id: 'hl_hk', label: 'Học kỳ', varName: 'hoc_ky', type: 'select', options: ['1', '2', 'Hè'], required: true, defaultValue: '1', hint: '' },
-      { id: 'hl_nh', label: 'Năm học', varName: 'nam_hoc', type: 'text', required: true, defaultValue: '2025 - 2026', hint: '' },
+      { id: 'hl_hk', label: 'Học kỳ', varName: 'hoc_ky', type: 'select', options: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], required: true, defaultValue: '1', hint: '' },
+      { id: 'hl_nh', label: 'Năm học', varName: 'nam_hoc', type: 'text', required: true, defaultValue: '', hint: 'VD: 2025 - 2026' },
       {
         id: 'hl_ds',
         label: 'Danh sách học phần đăng ký học lại / cải thiện',
         varName: 'ds_hoc_phan',
         type: 'table',
         required: true,
-        hint: 'Đánh dấu "X" vào cột Học lại hoặc Học cải thiện tương ứng.',
+        hint: 'Mỗi học phần chỉ được tích chọn 1 trong 2 mục:\n• Học lại: Là những môn đã rớt mới đăng ký học lại.\n• Học cải thiện: Là học cải thiện tình trạng điểm (ví dụ: đang đạt điểm B nhưng muốn học thêm để cải thiện lên điểm A).',
         columns: [
           { key: 'ma_hp', label: 'Mã HP', placeholder: 'VD: GE4011' },
           { key: 'ten_hp', label: 'Tên học phần', placeholder: 'Tên học phần' },
           { key: 'so_tc', label: 'Số TC', placeholder: '2' },
-          { key: 'hoc_lai', label: 'Học lại', placeholder: 'X' },
-          { key: 'hoc_cai_thien', label: 'Học cải thiện', placeholder: 'X' },
+          { key: 'hoc_lai', label: 'Học lại', type: 'checkbox', exclusiveGroup: 'hinh_thuc_hoc', checkedValue: 'X' },
+          { key: 'hoc_cai_thien', label: 'Học cải thiện', type: 'checkbox', exclusiveGroup: 'hinh_thuc_hoc', checkedValue: 'X' },
         ],
       },
       { id: 'hl_dd', label: 'Địa danh ký đơn', varName: 'dia_danh', type: 'text', required: true, defaultValue: 'Đồng Tháp', hint: '' },
@@ -90,8 +90,8 @@ export const BUILTIN_TEMPLATES = [
       { id: 'hv_tram', label: 'Trạm thi', varName: 'tram_thi', type: 'text', required: true, defaultValue: 'Trường Đại học Đồng Tháp', hint: 'Nơi dự thi / Trạm thi của sinh viên' },
       { id: 'hv_lop', label: 'Lớp', varName: 'lop', type: 'text', required: true, defaultValue: '', hint: '' },
       { id: 'hv_nganh', label: 'Ngành đào tạo', varName: 'nganh', type: 'text', required: true, defaultValue: '', hint: '' },
-      { id: 'hv_hk', label: 'Học kỳ đăng ký', varName: 'hoc_ky', type: 'select', options: ['1', '2', 'Hè'], required: true, defaultValue: '1', hint: '' },
-      { id: 'hv_nh', label: 'Năm học', varName: 'nam_hoc', type: 'text', required: true, defaultValue: '2025 - 2026', hint: '' },
+      { id: 'hv_hk', label: 'Học kỳ đăng ký', varName: 'hoc_ky', type: 'select', options: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], required: true, defaultValue: '1', hint: '' },
+      { id: 'hv_nh', label: 'Năm học', varName: 'nam_hoc', type: 'text', required: true, defaultValue: '', hint: 'VD: 2025 - 2026' },
       {
         id: 'hv_ds',
         label: 'Danh sách học phần đề nghị học vượt',
@@ -126,10 +126,10 @@ export const BUILTIN_TEMPLATES = [
       { id: 'nh_tai', label: 'Địa điểm học (Tại)', varName: 'dia_diem_hoc', type: 'text', required: true, defaultValue: 'Trường Đại học Đồng Tháp', hint: 'Trường ĐHĐT hoặc Cơ sở liên kết' },
       { id: 'nh_dt', label: 'Điện thoại', varName: 'dien_thoai', type: 'text', required: true, defaultValue: '', hint: '' },
       { id: 'nh_email', label: 'Email', varName: 'email', type: 'text', required: true, defaultValue: '', hint: '' },
-      { id: 'nh_tu_hk', label: 'Nghỉ từ học kỳ', varName: 'tu_hoc_ky', type: 'select', options: ['1', '2', 'Hè'], required: true, defaultValue: '1', hint: '' },
-      { id: 'nh_tu_nh', label: 'Từ năm học', varName: 'tu_nam_hoc', type: 'text', required: true, defaultValue: '2025 - 2026', hint: '' },
-      { id: 'nh_den_hk', label: 'Đến học kỳ', varName: 'den_hoc_ky', type: 'select', options: ['1', '2', 'Hè'], required: true, defaultValue: '2', hint: '' },
-      { id: 'nh_den_nh', label: 'Đến năm học', varName: 'den_nam_hoc', type: 'text', required: true, defaultValue: '2025 - 2026', hint: '' },
+      { id: 'nh_tu_hk', label: 'Nghỉ từ học kỳ', varName: 'tu_hoc_ky', type: 'select', options: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], required: true, defaultValue: '1', hint: '' },
+      { id: 'nh_tu_nh', label: 'Từ năm học', varName: 'tu_nam_hoc', type: 'text', required: true, defaultValue: '', hint: 'VD: 2025 - 2026' },
+      { id: 'nh_den_hk', label: 'Đến học kỳ', varName: 'den_hoc_ky', type: 'select', options: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], required: true, defaultValue: '2', hint: '' },
+      { id: 'nh_den_nh', label: 'Đến năm học', varName: 'den_nam_hoc', type: 'text', required: true, defaultValue: '', hint: 'VD: 2025 - 2026' },
       { id: 'nh_tu_ngay', label: 'Cụ thể từ ngày', varName: 'tu_ngay', type: 'date', required: true, defaultValue: '', hint: '' },
       { id: 'nh_den_ngay', label: 'Đến ngày', varName: 'den_ngay', type: 'date', required: true, defaultValue: '', hint: '' },
       { id: 'nh_ld1', label: 'Lý do: Điều động lực lượng vũ trang (có giấy nhập ngũ)', varName: 'ly_do_nvqs', type: 'checkbox', required: false, defaultValue: '', hint: '' },
@@ -170,8 +170,8 @@ export const BUILTIN_TEMPLATES = [
       { id: 'tt_tu_ngay', label: 'Đã nghỉ học tạm thời từ ngày', varName: 'tu_ngay', type: 'date', required: true, defaultValue: '', hint: '' },
       { id: 'tt_den_ngay', label: 'Đến ngày', varName: 'den_ngay', type: 'date', required: true, defaultValue: '', hint: '' },
       { id: 'tt_ly_do', label: 'Lý do đã nghỉ học tạm thời', varName: 'ly_do', type: 'textarea', required: true, defaultValue: '', hint: '' },
-      { id: 'tt_hk', label: 'Xin tiếp tục học từ học kỳ', varName: 'hoc_ky', type: 'select', options: ['1', '2', 'Hè'], required: true, defaultValue: '1', hint: '' },
-      { id: 'tt_nh', label: 'Năm học', varName: 'nam_hoc', type: 'text', required: true, defaultValue: '2025 - 2026', hint: '' },
+      { id: 'tt_hk', label: 'Xin tiếp tục học từ học kỳ', varName: 'hoc_ky', type: 'select', options: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], required: true, defaultValue: '1', hint: '' },
+      { id: 'tt_nh', label: 'Năm học', varName: 'nam_hoc', type: 'text', required: true, defaultValue: '', hint: 'VD: 2025 - 2026' },
       {
         id: 'tt_ds',
         label: 'Danh sách học phần đăng ký học cùng lớp',
