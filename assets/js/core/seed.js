@@ -3,7 +3,7 @@ import { todayISO } from '../utils/helpers.js';
 
 export const BM11_TEMPLATE_ID = 'tpl_bm11_diem_i';
 export const DEFAULT_FOLDER_ID = 'fld_dttx_2026';
-const BUILTIN_TEMPLATE_VERSION = 8; // v8: Học kỳ chọn từ 1 đến 9, Năm học để trống cho SV tự nhập
+const BUILTIN_TEMPLATE_VERSION = 9; // v9: Cập nhật nội dung mới cho mẫu 2 (Đơn xin học lại, học cải thiện)
 
 export const BM11_FIELDS = [
   { id: 'f_ho_ten', label: 'Họ và tên sinh viên', varName: 'ho_ten', type: 'text', required: true, defaultValue: '', hint: 'Nhập đầy đủ họ tên có dấu (VD: Nguyễn Văn An)' },

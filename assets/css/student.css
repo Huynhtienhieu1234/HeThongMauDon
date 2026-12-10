@@ -59,13 +59,20 @@
 }
 
 .student-header-actions .btn {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.35);
   color: #fff;
 }
 
 .student-header-actions .btn:hover {
   background: rgba(255, 255, 255, 0.25);
+}
+
+.student-header-actions .header-nav-btn.active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #1e3a8a;
+  font-weight: 700;
 }
 
 .student-main {
@@ -229,6 +236,54 @@
   text-align: center;
   font-size: 12px;
   color: var(--text-muted);
+}
+
+/* Giao diện Danh sách các trạm */
+.stations-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.stations-toolbar input {
+  flex: 1;
+  min-width: 240px;
+}
+
+.stations-table th {
+  white-space: nowrap;
+}
+
+.stations-table td.stt-col {
+  width: 64px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.stations-table td.short-col {
+  width: 150px;
+  white-space: nowrap;
+}
+
+.stations-table td.action-col {
+  width: 120px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.station-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 12.5px;
 }
 
 @media (max-width: 768px) {

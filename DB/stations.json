@@ -1,0 +1,85 @@
+{
+  "count": 16,
+  "stations": [
+    {
+      "stt": 1,
+      "ten_day_du": "Trạm số 01-Trường Đại học Đồng Tháp",
+      "ten_rut_gon": "Trạm số 01"
+    },
+    {
+      "stt": 2,
+      "ten_day_du": "Trạm số 02-Trung Cấp Kỹ Nghệ Thực Hành Hà Nội, tại Hà Nội",
+      "ten_rut_gon": "Trạm số 02"
+    },
+    {
+      "stt": 3,
+      "ten_day_du": "Trạm số 05-Trường CĐ Quảng Ngãi",
+      "ten_rut_gon": "Trạm số 05"
+    },
+    {
+      "stt": 4,
+      "ten_day_du": "Trạm số 06-Trường Cao đẳng Bình Thuận",
+      "ten_rut_gon": "Trạm số 06"
+    },
+    {
+      "stt": 5,
+      "ten_day_du": "Trạm số 07-Trường CĐ Bách khoa Tây Nguyên",
+      "ten_rut_gon": "Trạm số 07"
+    },
+    {
+      "stt": 6,
+      "ten_day_du": "Trạm số 08-Trường CĐ Cộng đồng Kon Tum",
+      "ten_rut_gon": "Trạm số 08"
+    },
+    {
+      "stt": 7,
+      "ten_day_du": "Trạm số 09-Trường CĐ Đà Lạt",
+      "ten_rut_gon": "Trạm số 09"
+    },
+    {
+      "stt": 8,
+      "ten_day_du": "Trạm số 10-TC nghề GTVT Bà Rịa - Vũng Tàu",
+      "ten_rut_gon": "Trạm số 10"
+    },
+    {
+      "stt": 9,
+      "ten_day_du": "Trạm số 11-Trung Cấp Kỹ Nghệ Thực Hành Hà Nội, tại HCM",
+      "ten_rut_gon": "Trạm số 11"
+    },
+    {
+      "stt": 10,
+      "ten_day_du": "Trạm số 12-Trường CĐ Công nghệ Sài Gòn",
+      "ten_rut_gon": "Trạm số 12"
+    },
+    {
+      "stt": 11,
+      "ten_day_du": "Trạm số 13-Trường CĐ Quốc tế Tp HCM",
+      "ten_rut_gon": "Trạm số 13"
+    },
+    {
+      "stt": 12,
+      "ten_day_du": "Trạm số 16-Trường Cao đẳng Tiền Giang",
+      "ten_rut_gon": "Trạm số 16"
+    },
+    {
+      "stt": 13,
+      "ten_day_du": "Trạm số 19-Trường CĐ Công nghệ Sài Gòn TP Cần Thơ",
+      "ten_rut_gon": "Trạm số 19"
+    },
+    {
+      "stt": 14,
+      "ten_day_du": "Trạm số 24-Trung tâm GDTX & KTTH - tỉnh Long An",
+      "ten_rut_gon": "Trạm số 24"
+    },
+    {
+      "stt": 15,
+      "ten_day_du": "Trạm số 25-Trường CĐCĐ Cà Mau",
+      "ten_rut_gon": "Trạm số 25"
+    },
+    {
+      "stt": 16,
+      "ten_day_du": "Trạm số 26-Trường Cao đẳng Bách khoa Sài Gòn",
+      "ten_rut_gon": "Trạm số 26"
+    }
+  ]
+}

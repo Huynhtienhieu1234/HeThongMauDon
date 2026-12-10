@@ -26,8 +26,11 @@ import { showToast } from './utils/ui.js';
 
 const state = {
   step: 1,
+  view: 'forms', // 'forms' | 'stations'
   templates: [],
   folders: [],
+  stations: [],
+  stationSearch: '',
   search: '',
   selectedFolder: 'ALL',
   activeTemplate: null,
@@ -36,7 +39,16 @@ const state = {
   outputFileName: '',
 };
 
+function setActiveHeaderTab(viewName) {
+  state.view = viewName;
+  const stepper = document.getElementById('studentStepper');
+  if (stepper) stepper.classList.toggle('hidden', viewName === 'stations');
+  document.getElementById('studentHomeBtn')?.classList.toggle('active', viewName === 'forms');
+  document.getElementById('studentStationsBtn')?.classList.toggle('active', viewName === 'stations');
+}
+
 function updateStepper(step) {
+  setActiveHeaderTab('forms');
   state.step = step;
   document.querySelectorAll('#studentStepper .step').forEach((el) => {
     const num = Number(el.dataset.step);
@@ -58,6 +70,109 @@ async function loadTemplates() {
       if (oa !== ob) return oa - ob;
       return (a.name || '').localeCompare(b.name || '', 'vi', { numeric: true });
     });
+}
+
+async function loadStations() {
+  try {
+    const resp = await fetch('./DB/stations.json');
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    state.stations = Array.isArray(data.stations) ? data.stations : [];
+  } catch (err) {
+    console.warn('Không thể tải danh sách trạm:', err);
+    state.stations = [];
+  }
+}
+
+/* ==================== DANH SÁCH CÁC TRẠM ==================== */
+function renderStationsView() {
+  setActiveHeaderTab('stations');
+  const container = document.getElementById('studentContent');
+  const kw = state.stationSearch.trim().toLowerCase();
+  const filtered = state.stations.filter(
+    (s) =>
+      !kw ||
+      s.ten_day_du.toLowerCase().includes(kw) ||
+      s.ten_rut_gon.toLowerCase().includes(kw) ||
+      String(s.stt).includes(kw)
+  );
+
+  container.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">📍 Danh sách các trạm Đào tạo Từ xa</h2>
+          <p class="form-hint">Tổng cộng <strong>${state.stations.length}</strong> trạm &amp; cơ sở liên kết đào tạo. Bấm <strong>Sao chép</strong> để dán nhanh vào biểu mẫu.</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="backToFormsFromStationsBtn">← Quay lại danh sách mẫu</button>
+      </div>
+
+      <div class="stations-toolbar">
+        <input type="search" id="stationSearchInput" value="${escapeHtml(state.stationSearch)}" placeholder="🔍 Tìm kiếm theo tên trạm, tỉnh/thành phố hoặc số trạm (VD: Cần Thơ, Sài Gòn, Trạm số 01)..." />
+        <span class="badge badge-primary">Hiển thị ${filtered.length} / ${state.stations.length} trạm</span>
+      </div>
+
+      ${
+        filtered.length === 0
+          ? `<div class="empty-state">
+              <div class="empty-icon">📍</div>
+              <p>Không tìm thấy trạm nào khớp với từ khóa "<strong>${escapeHtml(state.stationSearch)}</strong>".</p>
+            </div>`
+          : `<div class="table-wrap">
+              <table class="stations-table">
+                <thead>
+                  <tr>
+                    <th style="text-align:center;">STT</th>
+                    <th>Tên trạm (Đầy đủ)</th>
+                    <th>Tên Trạm (Rút gọn)</th>
+                    <th style="text-align:right;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered
+                    .map(
+                      (s) => `
+                    <tr>
+                      <td class="stt-col">${escapeHtml(s.stt)}</td>
+                      <td><strong>${escapeHtml(s.ten_day_du)}</strong></td>
+                      <td class="short-col"><span class="station-pill">${escapeHtml(s.ten_rut_gon)}</span></td>
+                      <td class="action-col">
+                        <button type="button" class="btn btn-sm js-copy-station" data-name="${escapeHtml(s.ten_day_du)}" title="Sao chép tên trạm đầy đủ">📋 Sao chép</button>
+                      </td>
+                    </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>`
+      }
+    </div>
+  `;
+
+  container.querySelector('#backToFormsFromStationsBtn')?.addEventListener('click', renderStep1);
+  const searchEl = container.querySelector('#stationSearchInput');
+  searchEl?.addEventListener('input', (e) => {
+    state.stationSearch = e.target.value;
+    const pos = e.target.selectionStart;
+    renderStationsView();
+    const nextEl = document.getElementById('stationSearchInput');
+    if (nextEl) {
+      nextEl.focus();
+      if (pos !== null) nextEl.setSelectionRange(pos, pos);
+    }
+  });
+
+  container.querySelectorAll('.js-copy-station').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.name || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`Đã sao chép: "${text}"`, 'success', 2200);
+      } catch {
+        showToast('Không thể tự động sao chép, vui lòng bôi đen để copy.', 'warning');
+      }
+    });
+  });
 }
 
 /* ==================== BƯỚC 1: CHỌN BIỂU MẪU ==================== */
@@ -195,7 +310,7 @@ function renderStep2() {
         <strong>🔐 Xác thực Sinh viên (MSSV + Ngày sinh) để tự động điền thông tin</strong>
         <div class="student-lookup-row">
           <input type="text" id="stuMssvLookupInput" value="${escapeHtml(state.formData.mssv || '')}" placeholder="Nhập Mã số sinh viên..." autocomplete="off" />
-          <input type="date" id="stuDobLookupInput" value="${escapeHtml(state.lookupDob || '')}" title="Chọn ngày sinh của bạn" style="max-width:190px;" />
+          <input type="text" id="stuDobLookupInput" value="${escapeHtml(state.lookupDob || '')}" placeholder="Ngày sinh: dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" title="Nhập hoặc dán ngày sinh dạng dd/mm/yyyy (VD: 05/08/1983)" style="max-width:200px;" />
           <button type="button" class="btn btn-primary btn-sm" id="stuMssvLookupBtn">🔍 Xác thực &amp; Điền tự động</button>
         </div>
         <div id="stuQuotaHint" class="form-hint" style="margin-top:6px;"></div>
@@ -321,7 +436,12 @@ function renderStep2() {
         return;
       }
       if (!dob) {
-        showToast('Vui lòng chọn Ngày sinh để xác thực đúng chủ hồ sơ.', 'warning');
+        showToast('Vui lòng nhập hoặc dán Ngày sinh (dd/mm/yyyy) để xác thực đúng chủ hồ sơ.', 'warning');
+        stuDobInput?.focus();
+        return;
+      }
+      if (!/^(\d{1,2}[/\-.]\d{1,2}[/\-.]\d{4}|\d{4}[/\-.]\d{1,2}[/\-.]\d{1,2})$/.test(dob)) {
+        showToast('Ngày sinh chưa đúng định dạng dd/mm/yyyy (VD: 05/08/1983).', 'warning');
         stuDobInput?.focus();
         return;
       }
@@ -358,6 +478,23 @@ function renderStep2() {
         refreshQuotaUI();
       }
     };
+
+    // Tự động định dạng dd/mm/yyyy khi gõ số hoặc dán ngày sinh
+    stuDobInput?.addEventListener('input', (e) => {
+      const raw = e.target.value.trim();
+      // Nếu người dùng dán dạng dd-mm-yyyy hoặc dd.mm.yyyy -> chuẩn hóa thành dd/mm/yyyy
+      if (/^\d{1,2}[/\-.]\d{1,2}[/\-.]\d{4}$/.test(raw)) {
+        const parts = raw.split(/[/\-.]/);
+        e.target.value = `${parts[0].padStart(2, '0')}/${parts[1].padStart(2, '0')}/${parts[2]}`;
+        return;
+      }
+      // Tự chèn dấu / khi gõ liên tiếp 8 số (VD: 05081983 -> 05/08/1983)
+      if (e.inputType !== 'deleteContentBackward' && /^\d+$/.test(raw)) {
+        const d = raw.slice(0, 8);
+        if (d.length > 4) e.target.value = `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+        else if (d.length > 2) e.target.value = `${d.slice(0, 2)}/${d.slice(2)}`;
+      }
+    });
 
     // Chỉ tra cứu khi bấm nút hoặc nhấn Enter (tránh trừ lượt oan và ngăn dò ký tự)
     stuLookupBtn?.addEventListener('click', runStuMssvLookup);
@@ -641,10 +778,18 @@ function renderFieldInput(f, prefill, settings) {
             }
 
             const inputType = f.type === 'date' ? 'date' : f.type === 'number' ? 'number' : 'text';
+            const isStationField = f.varName === 'dia_diem_hoc' || f.varName === 'tram_thi';
+            const datalistHtml =
+              isStationField && state.stations.length
+                ? `<datalist id="stationsDatalist">${state.stations
+                    .map((s) => `<option value="${escapeHtml(s.ten_day_du)}">${escapeHtml(s.ten_rut_gon)}</option>`)
+                    .join('')}</datalist>`
+                : '';
             return `
     <div class="form-group">
       <label>${escapeHtml(f.label)}${reqMark}</label>
-      <input type="${inputType}" name="${escapeHtml(f.varName)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.hint || '')}" />
+      <input type="${inputType}" name="${escapeHtml(f.varName)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.hint || '')}" ${isStationField ? 'list="stationsDatalist"' : ''} />
+      ${datalistHtml}
       ${hintHtml}
     </div>
   `;
@@ -717,6 +862,9 @@ async function bootstrapStudent() {
             document.getElementById('studentHomeBtn')?.addEventListener('click', () => {
               renderStep1();
             });
+            document.getElementById('studentStationsBtn')?.addEventListener('click', () => {
+              renderStationsView();
+            });
 
             try {
               await openDB();
@@ -725,10 +873,14 @@ async function bootstrapStudent() {
               db.clear('studentDb').catch(() => {});
               ensureStudentDbLoaded();
               await seedSampleBM11IfNeeded(false);
-              await loadTemplates();
+              await Promise.all([loadTemplates(), loadStations()]);
 
-              // Hỗ trợ mở thẳng 1 mẫu qua ?template=tpl_bm11_diem_i
               const urlParams = new URLSearchParams(window.location.search);
+              if (urlParams.get('view') === 'stations') {
+                renderStationsView();
+                return;
+              }
+              // Hỗ trợ mở thẳng 1 mẫu qua ?template=tpl_bm11_diem_i
               const tplId = urlParams.get('template');
               if (tplId) {
                 const found = state.templates.find((t) => t.id === tplId);
